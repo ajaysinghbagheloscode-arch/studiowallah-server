@@ -1,0 +1,209 @@
+import Product from "../models/productModel.js";
+import SubCategory from '../models/subCategoryModel.js';
+import mongoose from "mongoose";
+import uploadOnCloudinary from "../utils/media/uploadImage.js";
+
+const createProduct = async (req, res) => {
+  try {
+    const { title, description,vDescription,price,color,stock,isGift,subCategoryId} = req.body;
+    if(!title || !description || !vDescription || !price || !color || !stock){
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    const subCategory=await SubCategory.findById(subCategoryId);
+    if(!subCategory){
+      res.status(401).json({message:"Sub category not found"});
+    }
+
+    if(req.files.length === 0){
+      return res.status(400).json({ message: "At least one image is required" });
+    }
+
+    const images=[];
+    for (const file of req.files) {
+      const result = await uploadOnCloudinary(file.path);
+      if (!result) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+      images.push(result.secure_url);
+    }
+    const newProduct = new Product({
+      title,
+      description,
+      images,
+      variants: [
+        {
+          description: vDescription,
+          price,
+          color,
+          stock,
+          isGift
+        }
+      ]
+    });
+    await newProduct.save();
+    subCategory.products.push(newProduct._id);
+    await subCategory.save();
+    res.status(201).json({ message: "Product created successfully", data: newProduct });
+  } catch (error) {
+    res.status(500).json({ message: "Invalid product data", error: error.message });
+  }
+};
+
+const getProducts = async (req, res) => {
+  try {
+    const products = await Product.find({});
+    res.status(200).json({message:"Product fetched successfully",data:products});
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+const getProductById = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.status(200).json({ message: "Product fetched successfully", data: product });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+const updateProduct = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+
+  const { title, description } = req.body;
+
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    let images = product.images;
+    if (req.files && req.files.length > 0) {
+      images = [];
+      for (const file of req.files) {
+        const result = await uploadOnCloudinary(file.path);
+        if (!result) {
+          return res.status(400).json({ message: "Image upload failed" });
+        }
+        images.push(result.secure_url);
+      }
+    }
+    if (title) product.title = title;
+    if (description) product.description = description;
+    product.images = images;
+
+    const updatedProduct = await product.save();
+    res.json({ message: "Product updated successfully", data: updatedProduct });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to update product", error: error.message });
+  }
+};
+
+
+const deleteProduct = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    await product.deleteOne();
+    res.json({ message: "Product removed" });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+const addProductVariant = async (req, res) => {
+  
+  try {
+    const {id}=req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid product ID" });
+    }
+  
+    const { description, price, color, stock, isGift } = req.body;
+  
+    if (!description || !price || !color || stock === undefined) {
+      return res.status(400).json({ 
+        message: "Description, price, color and stock are required" 
+      });
+    }
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    let images = [];
+    if (req.files && req.files.length > 0) {
+      images = [];
+      for (const file of req.files) {
+        const result = await uploadOnCloudinary(file.path);
+        if (!result) {
+          return res.status(400).json({ message: "Image upload failed" });
+        }
+        images.push(result.secure_url);
+      }
+    }
+
+    product.variants.push({
+      description,
+      price,
+      color,
+      stock,
+      images: images || [],
+      isGift: isGift || false
+    });
+
+    const updatedProduct = await product.save();
+    res.status(201).json({ message: "Variant added successfully", data: updatedProduct });
+  } catch (error) {
+    res.status(400).json({ message: "Invalid variant data", error: error.message });
+  }
+};
+
+const removeProductVariant = async (req, res) => {
+  try {
+    const { id, variantId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid product ID" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(variantId)) {
+      return res.status(400).json({ message: "Invalid variant ID" });
+    }
+
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    product.variants = product.variants.filter((variant) => variant._id.toString() !== variantId);
+    await product.save();
+    res.status(200).json({ message: "Variant removed successfully", data: product });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export {
+  createProduct,
+  getProducts,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+  addProductVariant,
+  removeProductVariant
+};
