@@ -1,12 +1,16 @@
 import SubCategory from '../models/subCategoryModel.js';
 import Category from '../models/categoryModel.js';
+import uploadOnCloudinary from '../utils/media/uploadImage.js';
 
 // Create sub-category
 const createSubCategory = async (req, res) => {
   try {
-    const { name, description, image,categoryId } = req.body;
-    if (!name || !description || !image) {
+    const { name, description,categoryId } = req.body;
+    if (!name || !description || !categoryId) {
       return res.status(400).json({ error: 'All fields are required' });
+    }
+    if (!req?.file?.path) {
+      return res.status(400).json({ error: 'Image is required' });
     }
     const category = await Category.findById(categoryId);
     if(!category){
@@ -16,10 +20,14 @@ const createSubCategory = async (req, res) => {
     if (existingSubCategory) {
       return res.status(400).json({ error: 'SubCategory already exists' });
     }
+    const result = await uploadOnCloudinary(req.file.path);
+    if (!result) {
+      return res.status(400).json({ error: 'Image upload failed' });
+    }
     const subCategory = new SubCategory({
       name,
       description,
-      image,
+      image:result.secure_url,
     });
     await subCategory.save();
 
@@ -67,11 +75,19 @@ const getSubCategoryById = async (req, res) => {
 // Update sub-category
 const updateSubCategory = async (req, res) => {
   try {
-    const { name, description, image } = req.body;
+    const { name, description } = req.body;
     const { id } = req.params;
     const subCategory = await SubCategory.findById(id);
     if (!subCategory) {
       return res.status(404).json({ error: 'SubCategory not found' });
+    }
+    let image = null;
+    if (req?.file?.path) {
+      const result = await uploadOnCloudinary(req.file.path);
+      if (!result) {
+        return res.status(400).json({ error: 'Image upload failed' });
+      }
+      image = result.secure_url;
     }
     subCategory.name = name || subCategory.name;
     subCategory.description = description || subCategory.description;

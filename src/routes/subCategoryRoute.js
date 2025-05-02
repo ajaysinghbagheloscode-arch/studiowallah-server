@@ -1,11 +1,12 @@
 import express from 'express';
 import { createSubCategory, deleteSubCategory, getAllSubCategories, getSubCategoryById, updateSubCategory } from '../controllers/subCategoryController.js';
+import { upload } from '../middlewares/multer.js';
 const router = express.Router();
 
-router.post('/', createSubCategory);
+router.post('/',upload.single('image'), createSubCategory);
 router.get('/:categoryId', getAllSubCategories);
 router.get('/single/:id', getSubCategoryById);
-router.put('/:id', updateSubCategory);
+router.put('/:id',upload.single('image') ,updateSubCategory);
 router.delete('/:id', deleteSubCategory);
 
 export default router;
