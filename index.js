@@ -7,6 +7,7 @@ import connectDB from './src/config/dbConfig.js';
 import categoryRoute from './src/routes/categoryRoute.js';
 import subCategoryRoute from './src/routes/subCategoryRoute.js';
 import productRoute from './src/routes/productRoute.js';
+import authRoute from './src/routes/authRoute.js'
 
 dotenv.config({
   path: './.env',
@@ -30,6 +31,7 @@ app.use(cors({origin:true, credentials:true}));
 app.use('/api/category', categoryRoute);
 app.use('/api/subCategory', subCategoryRoute);
 app.use('/api/product', productRoute);
+app.use('/api/auth',authRoute);
 
 app.listen(process.env.PORT || 5001, () => {
   connectDB();
