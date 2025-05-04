@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema({
   name:{
@@ -17,6 +18,14 @@ const userSchema = new mongoose.Schema({
     unique: [true, "Phone number already exists"],
     trim: true,
     match: [/^\d{10}$/, "Phone number must be exactly 10 digits"],
+  },
+  password:{
+    type:String,
+    required:true
+  },
+  isVerified:{
+    type:Boolean,
+    default:false
   },
   role:{
     type: String,
@@ -44,5 +53,16 @@ const userSchema = new mongoose.Schema({
     default: null,
   },
 },{timestamps: true});
+
+userSchema.pre("save", async function (next) {
+  if (this.isModified("password")) {
+    this.password = await bcrypt.hash(this.password, 10);
+  }
+  next();
+});
+
+userSchema.methods.comparePassword = function (password) {
+  return bcrypt.compare(password, this.password);
+};
 
 export default mongoose.model("User", userSchema);
