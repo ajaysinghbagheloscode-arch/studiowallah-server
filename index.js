@@ -8,7 +8,7 @@ import categoryRoute from './src/routes/categoryRoute.js';
 import subCategoryRoute from './src/routes/subCategoryRoute.js';
 import productRoute from './src/routes/productRoute.js';
 import authRoute from './src/routes/authRoute.js'
-
+import couponRoutes from './src/routes/couponRoutes.js';
 dotenv.config({
   path: './.env',
 });
@@ -32,6 +32,7 @@ app.use('/api/category', categoryRoute);
 app.use('/api/subCategory', subCategoryRoute);
 app.use('/api/product', productRoute);
 app.use('/api/auth',authRoute);
+app.use('/api/coupons', couponRoutes);
 
 app.listen(process.env.PORT || 5001, () => {
   connectDB();
