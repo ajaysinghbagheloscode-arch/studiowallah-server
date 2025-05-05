@@ -43,7 +43,6 @@ const login=async(req,res)=>{
     if(!user){
       return res.status(404).json({message:'User not found'});
     }
-    console.log(user)
     const isValidPassword=await user.comparePassword(password);
     if(!isValidPassword){
       return res.status(401).json({message:'Incorrect Password'});

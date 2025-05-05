@@ -7,7 +7,12 @@ import connectDB from './src/config/dbConfig.js';
 import categoryRoute from './src/routes/categoryRoute.js';
 import subCategoryRoute from './src/routes/subCategoryRoute.js';
 import productRoute from './src/routes/productRoute.js';
-import authRoute from './src/routes/authRoute.js'
+import authRoute from './src/routes/authRoute.js';
+import userRoute from './src/routes/userRoute.js';
+import authenticate from './src/middlewares/authMiddleware.js';
+import addressRoute from './src/routes/addressRoute.js';
+import reviewRoute from './src/routes/reviewRoute.js';
+import cartRoute from './src/routes/cartRoute.js';
 import couponRoutes from './src/routes/couponRoutes.js';
 dotenv.config({
   path: './.env',
@@ -32,6 +37,10 @@ app.use('/api/category', categoryRoute);
 app.use('/api/subCategory', subCategoryRoute);
 app.use('/api/product', productRoute);
 app.use('/api/auth',authRoute);
+app.use('/api/user',authenticate,userRoute);
+app.use('/api/address',authenticate,addressRoute);
+app.use('/api/review',authenticate,reviewRoute);
+app.use('/api/cart',authenticate,cartRoute);
 app.use('/api/coupons', couponRoutes);
 
 app.listen(process.env.PORT || 5001, () => {
