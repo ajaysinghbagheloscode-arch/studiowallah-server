@@ -5,7 +5,7 @@ import Address from '../models/addressModel.js';
 
 const getAllUsers = async (_,res) => {
   try {
-    const users = await User.find({$nor:[{role:'admin'}]})
+    const users = await User.find()
     .populate('addresses')
     .select('-password -otp -otpExpires');
     res.status(200).json({ message: 'Users fetched successfully', data: users });

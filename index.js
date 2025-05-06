@@ -37,7 +37,7 @@ app.use('/api/category', categoryRoute);
 app.use('/api/subCategory', subCategoryRoute);
 app.use('/api/product', productRoute);
 app.use('/api/auth',authRoute);
-app.use('/api/user',authenticate,userRoute);
+app.use('/api/user',userRoute);
 app.use('/api/address',authenticate,addressRoute);
 app.use('/api/review',authenticate,reviewRoute);
 app.use('/api/cart',authenticate,cartRoute);
