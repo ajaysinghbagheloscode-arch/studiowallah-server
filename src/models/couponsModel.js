@@ -81,7 +81,6 @@ const couponSchema = new mongoose.Schema({
 });
 
 // Index for frequently queried fields
-couponSchema.index({ code: 1 });
 couponSchema.index({ validFrom: 1, validTo: 1 });
 couponSchema.index({ isActive: 1 });
 

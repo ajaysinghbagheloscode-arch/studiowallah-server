@@ -3,6 +3,7 @@ import Cart from '../models/cartModel.js';
 import Wishlist from '../models/wishListModel.js';
 import generateOTP from '../utils/auth/generateOtp.js';
 import { removeToken, setToken } from '../utils/auth/token.js';
+import { sendEmail } from '../utils/mail/mailer.js';
 
 const register=async (req, res) => {
   try {
@@ -16,7 +17,6 @@ const register=async (req, res) => {
     const cart=await Cart.create({});
     const wishlist=await Wishlist.create({});
     const otpCred=generateOTP(4);
-    //TODO:send main with otp
     const newUser=await User.create({
       name,
       email,
@@ -27,6 +27,9 @@ const register=async (req, res) => {
       cart:cart._id,
       wishlist:wishlist._id,
     });
+
+    sendEmail({email:newUser.email,emailType:'OTP',val:{otp:otpCred.otp,name:newUser.name}});
+
     res.status(201).json({message:'User registered successfully',data:newUser._id});
   } catch (error) {
     res.status(500).json({message: "Internal server error", error: error.message});

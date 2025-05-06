@@ -15,28 +15,42 @@ const createProduct = async (req, res) => {
       res.status(401).json({message:"Sub category not found"});
     }
 
-    if(req.files.length === 0){
-      return res.status(400).json({ message: "At least one image is required" });
+    const mainImages=req.files.images;
+    if (!mainImages || mainImages.length === 0) {
+      return res.status(400).json({ message: "Main images are required" });
     }
+    const variantImages=req.files.variantImages;
+    if (!variantImages || variantImages.length === 0) {
+      return res.status(400).json({ message: "Variant images are required" });
+    }
+    let mainImagesUrls = [];
+    let variantImagesUrls = [];
 
-    const images=[];
-    for (const file of req.files) {
+    for (const file of mainImages) {
       const result = await uploadOnCloudinary(file.path);
       if (!result) {
         return res.status(400).json({ message: "Image upload failed" });
       }
-      images.push(result.secure_url);
+      mainImagesUrls.push(result.secure_url);
+    }
+    for (const file of variantImages) {
+      const result = await uploadOnCloudinary(file.path);
+      if (!result) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+      variantImagesUrls.push(result.secure_url);
     }
     const newProduct = new Product({
       title,
       description,
-      images,
+      images: mainImagesUrls,
       variants: [
         {
           description: vDescription,
           price,
           color,
           stock,
+          images: variantImagesUrls,
           isGift
         }
       ]
