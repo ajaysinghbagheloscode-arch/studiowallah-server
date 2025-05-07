@@ -5,8 +5,8 @@ import uploadOnCloudinary from "../utils/media/uploadImage.js";
 
 const createProduct = async (req, res) => {
   try {
-    const { title, description,vDescription,price,color,stock,isGift,subCategoryId} = req.body;
-    if(!title || !description || !vDescription || !price || !color || !stock){
+    const { title, description,vDescription,price,color,stock,isGift,subCategoryId,categoryId} = req.body;
+    if(!title || !description || !vDescription || !price || !color || !stock || !subCategoryId || !categoryId){
       return res.status(400).json({ message: "All fields are required" });
     }
 
@@ -44,6 +44,8 @@ const createProduct = async (req, res) => {
       title,
       description,
       images: mainImagesUrls,
+      category:categoryId,
+      subCategory:subCategoryId,
       variants: [
         {
           description: vDescription,
@@ -66,7 +68,7 @@ const createProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
   try {
-    const products = await Product.find({});
+    const products = await Product.find({}).populate('subCategory category');
     res.status(200).json({message:"Product fetched successfully",data:products});
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
