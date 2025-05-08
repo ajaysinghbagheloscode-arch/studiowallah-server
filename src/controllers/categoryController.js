@@ -31,12 +31,38 @@ const createCategory = async (req, res) => {
 // Get all categories
 const getAllCategories = async (req, res) => {
   try {
-    const categories = await Category.find();
-    return res.status(200).json({message:'Categories fetched successfully',data:categories});
+    const usePagination = req.query.pagination === 'true';
+
+    if (usePagination) {
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
+      const skip = (page - 1) * limit;
+      const total = await Category.countDocuments();
+      const categories = await Category.find().skip(skip).limit(limit);
+
+      return res.status(200).json({
+        message: 'Paginated categories fetched successfully',
+        data: categories,
+        currentPage: page,
+        totalPages: Math.ceil(total / limit),
+        totalItems: total,
+      });
+    } else {
+      const categories = await Category.find(); 
+      return res.status(200).json({
+        message: 'All categories fetched successfully (for dropdown)',
+        data: categories,
+      });
+    }
   } catch (error) {
-    res.status(500).json({message:"Categories fetching failed", error: error.message });
+    res.status(500).json({
+      message: "Categories fetching failed",
+      error: error.message,
+    });
   }
 };
+
+
 
 // Get category by ID
 const getCategoryById = async (req, res) => {
@@ -98,5 +124,5 @@ export {
   getAllCategories,
   getCategoryById,
   updateCategory,
-  deleteCategory
+  deleteCategory,
 };
