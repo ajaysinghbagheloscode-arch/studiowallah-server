@@ -14,6 +14,8 @@ import addressRoute from './src/routes/addressRoute.js';
 import reviewRoute from './src/routes/reviewRoute.js';
 import cartRoute from './src/routes/cartRoute.js';
 import couponRoutes from './src/routes/couponRoutes.js';
+import orderRoute from './src/routes/orderRoute.js';
+
 dotenv.config({
   path: './.env',
 });
@@ -47,6 +49,7 @@ app.use('/api/address',authenticate,addressRoute);
 app.use('/api/review',authenticate,reviewRoute);
 app.use('/api/cart',authenticate,cartRoute);
 app.use('/api/coupons', couponRoutes);
+app.use('/api/order',authenticate,orderRoute);
 
 app.listen(process.env.PORT || 5001, () => {
   connectDB();

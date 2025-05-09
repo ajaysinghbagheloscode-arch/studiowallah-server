@@ -67,17 +67,9 @@ const couponSchema = new mongoose.Schema({
   isActive: {
     type: Boolean,
     default: true
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
-  },
-  updatedAt: {
-    type: Date,
-    default: Date.now
   }
 }, {
-  timestamps: true // This will automatically manage createdAt and updatedAt
+  timestamps: true 
 });
 
 // Index for frequently queried fields

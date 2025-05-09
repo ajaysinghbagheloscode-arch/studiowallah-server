@@ -37,7 +37,7 @@ const getCart = async (req, res) => {
     const cartProducts = await Promise.all(cart.products.map(async (item) => {
       const product = await Product.findById(item.product).lean();
       if (!product) return null;
-      const variant = product.variants.id(item.variant);
+      const variant=product.variants.find((variant)=>variant._id.toString()===item.variant.toString());
       if (!variant) return null;
       return {
         productId: product._id,
