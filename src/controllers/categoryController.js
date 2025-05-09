@@ -41,7 +41,7 @@ const getAllCategories = async (req, res) => {
       const categories = await Category.find().skip(skip).limit(limit);
 
       return res.status(200).json({
-        message: 'Paginated categories fetched successfully',
+        message: 'categories fetched successfully',
         data: categories,
         currentPage: page,
         totalPages: Math.ceil(total / limit),
