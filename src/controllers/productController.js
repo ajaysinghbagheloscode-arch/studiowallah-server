@@ -66,17 +66,51 @@ const createProduct = async (req, res) => {
   }
 };
 
+const getSearchProducts=async (req, res) => {
+  try {
+    const { query } = req.query;
+    console.log(query)
+    if (!query) {
+      return res.status(400).json({ message: "Search query is required" });
+    }
+    const products = await Product.find({
+      $or: [
+        { title: { $regex: query, $options: 'i' } },
+        { description: { $regex: query, $options: 'i' } },
+        { 'variants.description': { $regex: query, $options: 'i' } },
+        { 'variants.color': { $regex: query, $options: 'i' } }
+      ]
+    }).populate('subCategory category');
+    res.status(200).json({ message: "Products fetched successfully", data: products });
+  } catch (error) {
+    res.status(500).json({ message: "Server error while fetching products", error: error.message });
+  }
+};
+
 const getProducts = async (req, res) => {
   try {
     const usePagination = req.query.pagination === 'true';
-
+    const { name, color, minPrice, maxPrice } = req.query;
+    const filter = {};
+    if (name) {
+      filter.title = { $regex: name, $options: 'i' };
+    }
+    if (color) {
+      filter['variants.color'] = { $regex: color, $options: 'i' };
+    }
+    if (minPrice || maxPrice) {
+      filter['variants.price'] = {};
+      if (minPrice) filter['variants.price'].$gte = parseFloat(minPrice);
+      if (maxPrice) filter['variants.price'].$lte = parseFloat(maxPrice);
+    }
     if (usePagination) {
       const page = parseInt(req.query.page) || 1;
       const limit = parseInt(req.query.limit) || 10;
       const skip = (page - 1) * limit;
-      const total = await Product.countDocuments();
 
-      const products = await Product.find({})
+      const total = await Product.countDocuments(filter);
+
+      const products = await Product.find(filter)
         .populate('subCategory category')
         .skip(skip)
         .limit(limit);
@@ -89,19 +123,20 @@ const getProducts = async (req, res) => {
         totalItems: total,
       });
     } else {
-      const products = await Product.find({}).populate('subCategory category');
+      const products = await Product.find(filter).populate('subCategory category');
       return res.status(200).json({
-        message: "All products fetched successfully",
+        message: 'All products fetched successfully',
         data: products,
       });
     }
   } catch (error) {
     res.status(500).json({
-      message: "Server error while fetching products",
+      message: 'Server error while fetching products',
       error: error.message,
     });
   }
 };
+
 
 
 const getProductById = async (req, res) => {
@@ -250,5 +285,6 @@ export {
   updateProduct,
   deleteProduct,
   addProductVariant,
-  removeProductVariant
+  removeProductVariant,
+  getSearchProducts
 };
