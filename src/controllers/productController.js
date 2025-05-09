@@ -228,9 +228,9 @@ const addProductVariant = async (req, res) => {
       return res.status(404).json({ message: "Product not found" });
     }
     let images = [];
-    if (req.files && req.files.length > 0) {
+    if (req.files && req.files?.variantImages.length > 0) {
       images = [];
-      for (const file of req.files) {
+      for (const file of req.files?.variantImages) {
         const result = await uploadOnCloudinary(file.path);
         if (!result) {
           return res.status(400).json({ message: "Image upload failed" });
@@ -251,7 +251,7 @@ const addProductVariant = async (req, res) => {
     const updatedProduct = await product.save();
     res.status(201).json({ message: "Variant added successfully", data: updatedProduct });
   } catch (error) {
-    res.status(400).json({ message: "Invalid variant data", error: error.message });
+    res.status(500).json({ message: "Invalid variant data", error: error.message });
   }
 };
 
