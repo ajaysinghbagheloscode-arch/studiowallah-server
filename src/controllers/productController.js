@@ -68,12 +68,41 @@ const createProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
   try {
-    const products = await Product.find({}).populate('subCategory category');
-    res.status(200).json({message:"Product fetched successfully",data:products});
+    const usePagination = req.query.pagination === 'true';
+
+    if (usePagination) {
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
+      const skip = (page - 1) * limit;
+      const total = await Product.countDocuments();
+
+      const products = await Product.find({})
+        .populate('subCategory category')
+        .skip(skip)
+        .limit(limit);
+
+      return res.status(200).json({
+        message: 'Paginated products fetched successfully',
+        data: products,
+        currentPage: page,
+        totalPages: Math.ceil(total / limit),
+        totalItems: total,
+      });
+    } else {
+      const products = await Product.find({}).populate('subCategory category');
+      return res.status(200).json({
+        message: "All products fetched successfully",
+        data: products,
+      });
+    }
   } catch (error) {
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({
+      message: "Server error while fetching products",
+      error: error.message,
+    });
   }
 };
+
 
 const getProductById = async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {

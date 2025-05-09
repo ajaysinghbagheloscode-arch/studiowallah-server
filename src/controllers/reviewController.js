@@ -20,6 +20,7 @@ const createReview = async (req, res) => {
       user: user._id,
       rating,
       comment,
+      product:productId
     });
     product.reviews.push(review._id);
     await product.save();
@@ -31,7 +32,7 @@ const createReview = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const reviews = await Review.find().populate('user', 'name email');
+    const reviews = await Review.find().populate('user', 'name email','product');
     res.status(200).json({ message: 'All reviews fetched successfully', data: reviews });
   } catch (error) {
     res.status(500).json({ message: 'Internal server error', error: error.message });
