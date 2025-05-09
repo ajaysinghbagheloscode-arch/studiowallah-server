@@ -16,6 +16,11 @@ const reviewSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  product:{
+    type:mongoose.Schema.Types.ObjectId,
+    ref:"Product",
+    required:true
+  }
 }, {
   timestamps: true
 });
