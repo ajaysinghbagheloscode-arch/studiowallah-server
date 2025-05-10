@@ -8,7 +8,7 @@ router.get('/',authenticate,getCurrentUser);   //TODO: add middleware
 router.post('/register',register);
 router.post('/login',login);
 router.post('/logout',logout);
-router.post('/verify',verifyOtp);
+router.post('/verify',authenticate,verifyOtp);
 
 
 export default router;
