@@ -3,12 +3,12 @@ import User from '../models/userModel.js';
 
 const createAddress = async (req, res) => {
   try {
-    const { street, zipCode, city, state, country } = req.body;
-    console.log(street, zipCode, city, state, country);
-    if (!street || !zipCode || !city || !state || !country) {
+    const { fullName, addressLine1, addressLine2, city, state, country, isDefault, phone, zipCode } = req.body;
+    // console.log(street, zipCode, city, state, country);
+    if (!addressLine1 || !zipCode || !city || !state || !country || !phone) {
       return res.status(400).json({ message: 'All fields are required' });
     }
-    const address = await Address.create({ street, zipCode, city, state, country });
+    const address = await Address.create({ fullName, addressLine1, addressLine2, city, state, country, isDefault, phone, zipCode });
     await User.findByIdAndUpdate(req.userId, { $push: { addresses: address._id } });
     res.status(201).json({ message: 'Address created successfully', data: address });
   } catch (error) {
@@ -34,6 +34,25 @@ const getAddressById = async (req, res) => {
     res.status(200).json({ message: 'Address fetched successfully', data: address });
   } catch (error) {
     res.status(500).json({ message: 'Internal server error', error: error.message });
+  }
+};
+
+const getAddress = async (req, res) => {
+  const userId = req.userId;
+    console.log("XXXXXXXXXXXSSSSSSSSSS",userId)
+  try {
+    
+    if (!userId) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const user = await User.findById(userId).select("addresses").populate("addresses");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({ addresses: user.addresses || [] });
+  } catch (error) {
+    console.error("Error in getAddress:", error);
+    return res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -77,4 +96,5 @@ export {
   getAddressById,
   updateAddress,
   deleteAddress,
+  getAddress
 };

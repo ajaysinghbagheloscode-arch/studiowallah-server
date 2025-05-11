@@ -32,13 +32,14 @@ const getUserById = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const {name, phone} = req.body;
+    const {name, phone, email} = req.body;
     const user=await User.findById(req.userId);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
     user.name = name || user.name;
     user.phone = phone || user.phone;
+    user.email = email || user.email;
     await user.save();
     res.status(200).json({ message: 'User updated successfully', data: user });
   } catch (error) {
