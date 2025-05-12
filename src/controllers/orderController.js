@@ -9,9 +9,10 @@ import { sendEmail } from '../utils/mail/mailer.js';
 
 const createOrder = async (req, res) => {
   try {
-    const {addressId,couponId}=req.body;
+    const {couponId}=req.body;
     const userId = req.userId;
     const user= await User.findById(userId);
+    const addressId=user.addresses[0];
     const cart=await Cart.findById(user.cart);
     const products=[];
     let totalAmount=0;
@@ -70,7 +71,7 @@ const createOrder = async (req, res) => {
       discount,
       coupon:couponId,
     });
-    await Cart.findByIdAndUpdate(user.cart, { products: [] });
+    //await Cart.findByIdAndUpdate(user.cart, { products: [] });
     // sendEmail();
     res.status(201).json({message:"Order created successfully", order:newOrder});
   } catch (error) {
