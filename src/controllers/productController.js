@@ -5,21 +5,21 @@ import uploadOnCloudinary from "../utils/media/uploadImage.js";
 
 const createProduct = async (req, res) => {
   try {
-    const { title, description,vDescription,price,color,stock,isGift,subCategoryId,categoryId} = req.body;
-    if(!title || !description || !vDescription || !price || !color || !stock || !subCategoryId || !categoryId){
+    const { title, description, vDescription, price, color, stock, isGift, subCategoryId, categoryId } = req.body;
+    if (!title || !description || !vDescription || !price || !color || !stock || !subCategoryId || !categoryId) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const subCategory=await SubCategory.findById(subCategoryId);
-    if(!subCategory){
-      res.status(401).json({message:"Sub category not found"});
+    const subCategory = await SubCategory.findById(subCategoryId);
+    if (!subCategory) {
+      res.status(401).json({ message: "Sub category not found" });
     }
 
-    const mainImages=req.files.images;
+    const mainImages = req.files.images;
     if (!mainImages || mainImages.length === 0) {
       return res.status(400).json({ message: "Main images are required" });
     }
-    const variantImages=req.files.variantImages;
+    const variantImages = req.files.variantImages;
     if (!variantImages || variantImages.length === 0) {
       return res.status(400).json({ message: "Variant images are required" });
     }
@@ -44,8 +44,8 @@ const createProduct = async (req, res) => {
       title,
       description,
       images: mainImagesUrls,
-      category:categoryId,
-      subCategory:subCategoryId,
+      category: categoryId,
+      subCategory: subCategoryId,
       variants: [
         {
           description: vDescription,
@@ -66,26 +66,147 @@ const createProduct = async (req, res) => {
   }
 };
 
-const getSearchProducts=async (req, res) => {
+// const getSearchProducts=async (req, res) => {
+//   try {
+//     const { query } = req.query;
+//     console.log(query)
+//     if (!query) {
+//       return res.status(400).json({ message: "Search query is required" });
+//     }
+//     const products = await Product.find({
+//       $or: [
+//         { title: { $regex: query, $options: 'i' } },
+//         { description: { $regex: query, $options: 'i' } },
+//         { 'variants.description': { $regex: query, $options: 'i' } },
+//         { 'variants.color': { $regex: query, $options: 'i' } }
+//       ]
+//     }).populate('subCategory category');
+//     res.status(200).json({ message: "Products fetched successfully", data: products });
+//   } catch (error) {
+//     res.status(500).json({ message: "Server error while fetching products", error: error.message });
+//   }
+// };
+
+const getSearchProducts = async (req, res) => {
   try {
-    const { query } = req.query;
-    console.log(query)
+    const { query, page = 1, limit = 10 } = req.query;
+    console.log(query);
+
     if (!query) {
       return res.status(400).json({ message: "Search query is required" });
     }
-    const products = await Product.find({
+
+    const searchFilter = {
       $or: [
         { title: { $regex: query, $options: 'i' } },
         { description: { $regex: query, $options: 'i' } },
         { 'variants.description': { $regex: query, $options: 'i' } },
         { 'variants.color': { $regex: query, $options: 'i' } }
       ]
-    }).populate('subCategory category');
-    res.status(200).json({ message: "Products fetched successfully", data: products });
+    };
+
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const [products, total] = await Promise.all([
+      Product.find(searchFilter)
+        .populate('subCategory category')
+        .skip(skip)
+        .limit(parseInt(limit)),
+      Product.countDocuments(searchFilter)
+    ]);
+
+    res.status(200).json({
+      message: "Products fetched successfully",
+      data: products,
+      currentPage: parseInt(page),
+      totalPages: Math.ceil(total / limit),
+      totalItems: total
+    });
   } catch (error) {
     res.status(500).json({ message: "Server error while fetching products", error: error.message });
   }
 };
+
+const FilterProducts = async (req, res) => {
+  try {
+    const { categories, minPrice, maxPrice, colors, isGift, page = 1, limit = 6 } = req.body;
+
+    const query = {};
+
+    // Category filter
+    if (categories && categories.length > 0) {
+      query.category = { $in: categories };
+    }
+
+    // Variant filters
+    const variantFilters = [];
+
+    if (minPrice != null && maxPrice != null) {
+      variantFilters.push({
+        variants: {
+          $elemMatch: {
+            price: { $gte: minPrice, $lte: maxPrice }
+          }
+        }
+      });
+    }
+
+    if (colors && colors.length > 0) {
+      variantFilters.push({
+        variants: {
+          $elemMatch: {
+            color: { $in: colors }
+          }
+        }
+      });
+    }
+
+    if (isGift !== undefined) {
+      variantFilters.push({
+        variants: {
+          $elemMatch: {
+            isGift: isGift
+          }
+        }
+      });
+    }
+
+    const finalQuery = {
+      ...query,
+      ...(variantFilters.length > 0 ? { $and: variantFilters } : {})
+    };
+
+    // Pagination
+    const skip = (page - 1) * limit;
+
+    // Total items
+    const totalItems = await Product.countDocuments(finalQuery);
+
+    // Fetch filtered products with pagination
+    const products = await Product.find(finalQuery)
+      .populate('category')
+      .populate('subCategory')
+      .skip(skip)
+      .limit(limit);
+
+    // Total pages
+    const totalPages = Math.ceil(totalItems / limit);
+
+    // Response
+    res.json({
+      data: products,
+      currentPage: parseInt(page),
+      totalPages,
+      totalItems
+    });
+
+  } catch (error) {
+    console.error('Filter Error:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+
 
 const getProducts = async (req, res) => {
   try {
@@ -209,18 +330,18 @@ const deleteProduct = async (req, res) => {
 };
 
 const addProductVariant = async (req, res) => {
-  
+
   try {
-    const {id}=req.params;
+    const { id } = req.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid product ID" });
     }
-  
+
     const { description, price, color, stock, isGift } = req.body;
-  
+
     if (!description || !price || !color || stock === undefined) {
-      return res.status(400).json({ 
-        message: "Description, price, color and stock are required" 
+      return res.status(400).json({
+        message: "Description, price, color and stock are required"
       });
     }
     const product = await Product.findById(id);
@@ -286,5 +407,6 @@ export {
   deleteProduct,
   addProductVariant,
   removeProductVariant,
-  getSearchProducts
+  getSearchProducts,
+  FilterProducts
 };
