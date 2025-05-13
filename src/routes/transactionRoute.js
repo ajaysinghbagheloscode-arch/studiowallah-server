@@ -3,7 +3,7 @@ import { deleteTransaction, getAllTransactions, getUserTransactions, verifyPayme
 
 const router=Router();
 
-router.get("/verify",verifyPayment);
+router.post("/verify",verifyPayment);
 router.get("/",getAllTransactions);
 router.get("/user",getUserTransactions);
 router.get("/:id",getUserTransactions);
