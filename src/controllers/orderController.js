@@ -128,21 +128,31 @@ const getOrderById = async (req, res) => {
 
 const getOrderByIdByAdmin = async (req, res) => {
   console.log("Request Body:", req.body);
-  
+
   try {
     const { id } = req.body;
 
-    const order = await Order.findById(id).populate("address");
-    
+    const order = await Order.findById(id)
+  .populate("user")
+  .populate("address")
+  .populate({
+    path: "products",
+    populate: [
+      { path: "product" }
+    ]
+  });
+
+
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
     }
 
-    res.status(200).json({ message: 'Order fetched successfully', order: order });
+    res.status(200).json({ message: 'Order fetched successfully', order });
   } catch (error) {
     res.status(500).json({ message: 'Internal server error', error: error.message });
   }
-}
+};
+
 
 
 

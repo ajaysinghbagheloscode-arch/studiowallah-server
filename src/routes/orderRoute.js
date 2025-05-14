@@ -10,6 +10,6 @@ router.get('/:id',getOrderById);
 router.post('/user',authenticate,getUserOrders);
 router.put('/:id',updateOrder);
 router.delete('/:id',deleteOrder);
-router.post('/byadmin/',getOrderByIdByAdmin)
+router.post('/admin',getOrderByIdByAdmin)
 
 export default router;
