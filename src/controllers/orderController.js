@@ -145,25 +145,6 @@ const getOrderByIdByAdmin = async (req, res) => {
   }
 }
 
-const getOrderByIdByAdmin = async (req, res) => {
-  console.log("Request Body:", req.body);
-  
-  try {
-    const { id } = req.body;
-
-    // ✅ Correct usage of findById
-    const order = await Order.findById(id).populate("address");
-    
-    if (!order) {
-      return res.status(404).json({ message: 'Order not found' });
-    }
-
-    res.status(200).json({ message: 'Order fetched successfully', order: order });
-  } catch (error) {
-    res.status(500).json({ message: 'Internal server error', error: error.message });
-  }
-}
-
 
 
 const updateOrder = async (req, res) => {
