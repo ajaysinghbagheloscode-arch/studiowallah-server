@@ -43,6 +43,12 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "Email or phone required" });
     }
     const user = await User.findOne({ $or: [{ email }, { phone }] })
+      .populate({
+        path: "cart",
+        populate: {
+          path: "products.product products.variant",
+        },
+      });
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
