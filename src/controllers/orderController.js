@@ -9,10 +9,9 @@ import { sendEmail } from '../utils/mail/mailer.js';
 
 const createOrder = async (req, res) => {
   try {
-    const { couponId } = req.body;
+    const { couponId,addressId } = req.body;
     const userId = req.userId;
     const user = await User.findById(userId);
-    const addressId = user.addresses[0];
     const cart = await Cart.findById(user.cart);
     const products = [];
     let totalAmount = 0;
