@@ -82,7 +82,7 @@ const createOrder = async (req, res) => {
 
 const getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find();
+    const orders = await Order.find().populate("user");
     res.status(200).json({ message: 'Orders fetched successfully', orders:orders });
   } catch (error) {
     console.log(error);
@@ -91,8 +91,8 @@ const getAllOrders = async (req, res) => {
 }
 
 const getUserOrders = async (req, res) => {
+  const userId = req.userId;
   try {
-    const userId = req.userId;
     const orders = await Order.find({ user: userId });
     if (!orders) {
       return res.status(404).json({ message: 'No orders found' });
@@ -107,7 +107,7 @@ const getUserOrders = async (req, res) => {
 const getOrderById = async (req, res) => {
   try {
     const { id } = req.params;
-    const order = await Order.findById(id);
+    const order = await Order.findById(id).populate("address");
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
     }
@@ -116,6 +116,26 @@ const getOrderById = async (req, res) => {
     res.status(500).json({ message: 'Internal server error', error: error.message });
   }
 }
+
+const getOrderByIdByAdmin = async (req, res) => {
+  console.log("Request Body:", req.body);
+  
+  try {
+    const { id } = req.body;
+
+    // ✅ Correct usage of findById
+    const order = await Order.findById(id).populate("address");
+    
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' });
+    }
+
+    res.status(200).json({ message: 'Order fetched successfully', order: order });
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error', error: error.message });
+  }
+}
+
 
 const updateOrder=async (req, res) => {
   try {
@@ -167,5 +187,6 @@ export {
   getOrderById,
   getUserOrders,
   updateOrder,
-  deleteOrder
+  deleteOrder,
+  getOrderByIdByAdmin
 }
