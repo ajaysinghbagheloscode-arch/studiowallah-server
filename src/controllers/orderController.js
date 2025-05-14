@@ -123,7 +123,6 @@ const getOrderByIdByAdmin = async (req, res) => {
   try {
     const { id } = req.body;
 
-    // ✅ Correct usage of findById
     const order = await Order.findById(id).populate("address");
     
     if (!order) {
