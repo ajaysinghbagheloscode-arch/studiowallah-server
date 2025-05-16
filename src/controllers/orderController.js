@@ -18,8 +18,10 @@ const createOrder = async (req, res) => {
     let priceToPay = 0;
     let discount = 0;
 
-    if (couponId) {
+    let couponId;
+    if (promoCode) {
       const coupon = await Coupon.findOne({code:promoCode});
+      couponId=coupon._id;
       if (!coupon) {
         return res.status(400).json({ message: "Coupon not found" });
       }
@@ -58,6 +60,7 @@ const createOrder = async (req, res) => {
     if (!address) {
       return res.status(400).json({ message: "Address not found" });
     }
+    console.log('first')
     const newOrder = await Order.create({
       user: userId,
       products,
