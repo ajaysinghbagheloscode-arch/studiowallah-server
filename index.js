@@ -33,8 +33,9 @@ app.get('/', (req, res) => {
 // }));
 
 const allowedOrigins = [
-  'http://localhost:3001', // frontend
-  'http://localhost:3000', // admin
+  process.env.NEXT_FRONTEND_URL,
+  'http://localhost:3001',
+  'http://localhost:3000',
   'https://your-frontend-domain.com',
   'https://your-admin-domain.com'
 ];
