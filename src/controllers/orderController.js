@@ -9,7 +9,7 @@ import { sendEmail } from '../utils/mail/mailer.js';
 
 const createOrder = async (req, res) => {
   try {
-    const { couponId,addressId } = req.body;
+    const { promoCode,addressId } = req.body;
     const userId = req.userId;
     const user = await User.findById(userId);
     const cart = await Cart.findById(user.cart);
@@ -19,7 +19,7 @@ const createOrder = async (req, res) => {
     let discount = 0;
 
     if (couponId) {
-      const coupon = await Coupon.findById(couponId);
+      const coupon = await Coupon.findOne({code:promoCode});
       if (!coupon) {
         return res.status(400).json({ message: "Coupon not found" });
       }
