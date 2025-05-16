@@ -26,11 +26,6 @@ const app = express();
 app.get('/', (req, res) => {
   res.send('Server Running!');
 });
-//cors
-// app.use(cors({
-//   origin: process.env.NEXT_FRONTEND_URL, // Frontend origin
-//   credentials: true, // Allow cookies to be sent
-// }));
 
 const allowedOrigins = [
   process.env.NEXT_FRONTEND_URL,
