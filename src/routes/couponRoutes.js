@@ -34,6 +34,8 @@ router.delete('/:id', deleteCoupon);
 router.post('/validate', validateCoupon);
 
 // Apply coupon (increment usage)
-router.post('/:code/apply', applyCoupon);
+// router.post('/:code/apply', applyCoupon);
+router.post('/apply-coupon', applyCoupon);
+
 
 export default router;
