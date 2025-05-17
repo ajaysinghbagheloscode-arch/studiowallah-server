@@ -15,7 +15,7 @@ export const setToken = (id, res) => {
 
   const options = {
     expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    httpOnly: true,
+    // httpOnly: true,
     secure: isProduction,               
     sameSite: isProduction ? 'None' : 'Lax',
   };
