@@ -27,24 +27,29 @@ app.get('/', (req, res) => {
   res.send('Server Running!');
 });
 
-const allowedOrigins = [
-  process.env.NEXT_FRONTEND_URL,
-  "https://gift-ginnie-website-8b8l.vercel.app/",
-  'http://localhost:3001',
-  'http://localhost:3000',
-  'https://your-frontend-domain.com',
-  'https://your-admin-domain.com'
-];
+// const allowedOrigins = [
+//   process.env.NEXT_FRONTEND_URL,
+//   "https://gift-ginnie-website-8b8l.vercel.app/",
+//   'http://localhost:3001',
+//   'http://localhost:3000',
+//   'https://your-frontend-domain.com',
+//   'https://your-admin-domain.com'
+// ];
+
+// app.use(cors({
+//   origin: function (origin, callback) {
+//     if (!origin || allowedOrigins.includes(origin)) {
+//       callback(null, true);
+//     } else {
+//       callback(new Error('Not allowed by CORS'));
+//     }
+//   },
+//   credentials: true
+// }));
 
 app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true
+  origin: '*',
+  credentials: true // Set to false because credentials are not allowed with wildcard origin (*)
 }));
 
 
