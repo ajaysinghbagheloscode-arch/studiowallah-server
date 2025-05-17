@@ -29,6 +29,7 @@ app.get('/', (req, res) => {
 
 const allowedOrigins = [
   process.env.NEXT_FRONTEND_URL,
+  'https://giftgin-web.vercel.app/',
   'https://gift-ginnie-website-8b8l.vercel.app',
   'https://gift-ginnie-admin.vercel.app'
 ];
