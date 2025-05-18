@@ -8,8 +8,8 @@ import generateOrderCancelledEmail from './orderCancelled.js';
 export const sendEmail=async({email,emailType,val})=>{
   try {
     const transport = nodemailer.createTransport({
-      host: process.env.EMAIL_PROVIDER,
-      port: 2525,
+      service: process.env.EMAIL_PROVIDER,
+      port: process.env.EMAIL_PORT,
       auth: {
         user: process.env.EMAIL_USER,
         pass:process.env.EMAIL_PASSWORD
@@ -34,7 +34,7 @@ export const sendEmail=async({email,emailType,val})=>{
       sub='Order Cancelled';
     }
     const info = await transport.sendMail({
-      from: "mantu1@gmail.com",
+      from:process.env.EMAIL_USER,
       to: email,
       subject: sub,
       html:templateMsg

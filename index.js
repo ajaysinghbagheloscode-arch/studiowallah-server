@@ -36,7 +36,6 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: function (origin, callback) {
-    console.log("this is the origin ", origin)
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {

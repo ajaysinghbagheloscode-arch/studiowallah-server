@@ -66,8 +66,8 @@ const login = async (req, res) => {
       user.otp = otpCred.otp,
         user.otpExpires = otpCred.expires,
         await user.save()
-      sendEmail({ email: user.email, emailType: 'OTP', val: { otp: otpCred.otp, name: user.name } });
-      res.status(200).json({ message: 'Before verify with otp',data: userData});
+      await sendEmail({ email: user.email, emailType: 'OTP', val: { otp: otpCred.otp, name: user.name } });
+      return res.status(200).json({ message: 'Before verify with otp',data: userData});
     } 
       res.status(200).json({ message: 'Logged in successfull', data: userData });
     
