@@ -379,10 +379,10 @@ const addProductVariant = async (req, res) => {
 const removeProductVariant = async (req, res) => {
   try {
     const { id, variantId } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+    if (!id) {
       return res.status(400).json({ message: "Invalid product ID" });
     }
-    if (!mongoose.Types.ObjectId.isValid(variantId)) {
+    if (!variantId) {
       return res.status(400).json({ message: "Invalid variant ID" });
     }
 

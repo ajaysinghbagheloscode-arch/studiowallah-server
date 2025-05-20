@@ -118,13 +118,40 @@ const getUserOrders = async (req, res) => {
 const getOrderById = async (req, res) => {
   try {
     const { id } = req.params;
-    const order = await Order.findById(id).populate("address");
+
+    // 1. Find order by ID with populated address and products.product
+    const order = await Order.findById(id)
+      .populate("address")
+      .populate("products.product");
+
     if (!order) {
-      return res.status(404).json({ message: 'Order not found' });
+      return res.status(404).json({ message: "Order not found" });
     }
-    res.status(200).json({ message: 'Order fetched successfully', order: order });
+
+    // 2. Enrich products with full variant details from product.variants array
+    const enrichedProducts = order.products.map((item) => {
+      const fullProduct = item.product;
+      const matchedVariant = fullProduct.variants.find(
+        (variant) => variant._id.toString() === item.variant.toString()
+      );
+
+      return {
+        ...item.toObject(),
+        product: fullProduct,
+        variant: matchedVariant || null, // fallback if not found
+      };
+    });
+
+    // 3. Return enriched order
+    const enrichedOrder = {
+      ...order.toObject(),
+      products: enrichedProducts,
+    };
+
+    res.status(200).json({ order: enrichedOrder });
   } catch (error) {
-    res.status(500).json({ message: 'Internal server error', error: error.message });
+    console.error("Error fetching order:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
 
