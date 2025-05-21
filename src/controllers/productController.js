@@ -127,9 +127,98 @@ const getSearchProducts = async (req, res) => {
   }
 };
 
+// const FilterProducts = async (req, res) => {
+//   try {
+//     const { categories, minPrice, maxPrice, colors, isGift, page = 1, limit = 6 } = req.body;
+
+//     const query = {};
+
+//     // Category filter
+//     if (categories && categories.length > 0) {
+//       query.category = { $in: categories };
+//     }
+
+//     // Variant filters
+//     const variantFilters = [];
+
+//     if (minPrice != null && maxPrice != null) {
+//       variantFilters.push({
+//         variants: {
+//           $elemMatch: {
+//             price: { $gte: minPrice, $lte: maxPrice }
+//           }
+//         }
+//       });
+//     }
+
+//     if (colors && colors.length > 0) {
+//       variantFilters.push({
+//         variants: {
+//           $elemMatch: {
+//             color: { $in: colors }
+//           }
+//         }
+//       });
+//     }
+
+//     if (isGift !== undefined) {
+//       variantFilters.push({
+//         variants: {
+//           $elemMatch: {
+//             isGift: isGift
+//           }
+//         }
+//       });
+//     }
+
+//     const finalQuery = {
+//       ...query,
+//       ...(variantFilters.length > 0 ? { $and: variantFilters } : {})
+//     };
+
+//     // Pagination
+//     const skip = (page - 1) * limit;
+
+//     // Total items
+//     const totalItems = await Product.countDocuments(finalQuery);
+
+//     // Fetch filtered products with pagination
+//     const products = await Product.find(finalQuery)
+//       .populate('category')
+//       .populate('subCategory')
+//       .skip(skip)
+//       .limit(limit);
+
+//     // Total pages
+//     const totalPages = Math.ceil(totalItems / limit);
+
+//     // Response
+//     res.json({
+//       data: products,
+//       currentPage: parseInt(page),
+//       totalPages,
+//       totalItems
+//     });
+
+//   } catch (error) {
+//     console.error('Filter Error:', error);
+//     res.status(500).json({ message: 'Internal Server Error' });
+//   }
+// };
+
+
 const FilterProducts = async (req, res) => {
   try {
-    const { categories, minPrice, maxPrice, colors, isGift, page = 1, limit = 6 } = req.body;
+    const {
+      categories,
+      subCategory,
+      minPrice,
+      maxPrice,
+      colors,
+      isGift,
+      page = 1,
+      limit = 6
+    } = req.body;
 
     const query = {};
 
@@ -137,74 +226,63 @@ const FilterProducts = async (req, res) => {
     if (categories && categories.length > 0) {
       query.category = { $in: categories };
     }
+    if (subCategory && subCategory.length > 0) {
+      query.subCategory = { $in: subCategory };
+    }
+    const variantFilter = {};
 
-    // Variant filters
-    const variantFilters = [];
-
-    if (minPrice != null && maxPrice != null) {
-      variantFilters.push({
-        variants: {
-          $elemMatch: {
-            price: { $gte: minPrice, $lte: maxPrice }
-          }
-        }
-      });
+    if (minPrice != null || maxPrice != null) {
+      variantFilter.price = {};
+      if (minPrice != null) variantFilter.price.$gte = minPrice;
+      if (maxPrice != null) variantFilter.price.$lte = maxPrice;
     }
 
     if (colors && colors.length > 0) {
-      variantFilters.push({
-        variants: {
-          $elemMatch: {
-            color: { $in: colors }
-          }
-        }
-      });
+      variantFilter.color = { $in: colors };
     }
 
     if (isGift !== undefined) {
-      variantFilters.push({
-        variants: {
-          $elemMatch: {
-            isGift: isGift
-          }
-        }
-      });
+      variantFilter.isGift = isGift;
     }
 
-    const finalQuery = {
-      ...query,
-      ...(variantFilters.length > 0 ? { $and: variantFilters } : {})
-    };
+    if (Object.keys(variantFilter).length > 0) {
+      query.variants = { $elemMatch: variantFilter };
+    }
 
-    // Pagination
     const skip = (page - 1) * limit;
 
-    // Total items
-    const totalItems = await Product.countDocuments(finalQuery);
+    console.log("FINAL QUERY:", query);
 
-    // Fetch filtered products with pagination
-    const products = await Product.find(finalQuery)
-      .populate('category')
+    const totalItems = await Product.countDocuments(query);
+
+    const products = await Product.find(query)
+      .populate({
+        path: 'category',
+        populate: {
+          path: 'subCategories',
+          model: 'SubCategory',
+          select: '_id name'
+        }
+      })
       .populate('subCategory')
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
-    // Total pages
     const totalPages = Math.ceil(totalItems / limit);
 
-    // Response
     res.json({
       data: products,
       currentPage: parseInt(page),
       totalPages,
       totalItems
     });
-
   } catch (error) {
     console.error('Filter Error:', error);
     res.status(500).json({ message: 'Internal Server Error' });
   }
 };
+
 
 
 

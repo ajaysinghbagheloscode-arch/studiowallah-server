@@ -5,7 +5,7 @@ import uploadOnCloudinary from '../utils/media/uploadImage.js';
 // Create sub-category
 const createSubCategory = async (req, res) => {
   try {
-    const { name, description,categoryId } = req.body;
+    const { name, description, categoryId } = req.body;
     if (!name || !description || !categoryId) {
       return res.status(400).json({ error: 'All fields are required' });
     }
@@ -13,10 +13,10 @@ const createSubCategory = async (req, res) => {
       return res.status(400).json({ error: 'Image is required' });
     }
     const category = await Category.findById(categoryId);
-    if(!category){
+    if (!category) {
       return res.status(404).json({ error: 'Category not found' });
     }
-    const existingSubCategory = await SubCategory.findOne({name});
+    const existingSubCategory = await SubCategory.findOne({ name });
     if (existingSubCategory) {
       return res.status(400).json({ error: 'SubCategory already exists' });
     }
@@ -27,7 +27,7 @@ const createSubCategory = async (req, res) => {
     const subCategory = new SubCategory({
       name,
       description,
-      image:result.secure_url,
+      image: result.secure_url,
     });
     await subCategory.save();
 
@@ -45,10 +45,10 @@ const getAllSubCategories = async (req, res) => {
   try {
     const { categoryId } = req.params;
     const category = await Category.findById(categoryId).populate('subCategories');
-    if(!category){
+    if (!category) {
       return res.status(404).json({ error: 'Category not found' });
     }
-    const subCategories=category.subCategories;
+    const subCategories = category.subCategories;
     if (!subCategories || subCategories.length === 0) {
       return res.status(404).json({ error: 'No sub-categories found' });
     }
@@ -57,6 +57,23 @@ const getAllSubCategories = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+const getAllSubCategoriesWithoutByCategory = async (req, res) => {
+  try {
+    const subCategories = await SubCategory.find({}, '_id name');
+    if (!subCategories || subCategories.length === 0) {
+      return res.status(404).json({ error: 'No sub-categories found' });
+    }
+    res.status(200).json({
+      message: 'SubCategories fetched successfully',
+      data: subCategories
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
 
 // Get sub-category by ID
 const getSubCategoryById = async (req, res) => {
@@ -120,5 +137,6 @@ export {
   getAllSubCategories,
   getSubCategoryById,
   updateSubCategory,
-  deleteSubCategory
+  deleteSubCategory,
+  getAllSubCategoriesWithoutByCategory
 };
