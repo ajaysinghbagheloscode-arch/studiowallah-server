@@ -1,6 +1,7 @@
 import Review from '../models/reviewModel.js';
 import Product from '../models/productModel.js';
 import User from '../models/userModel.js';
+import Order from '../models/orderModel.js';
 
 const createReview = async (req, res) => {
   try {
@@ -8,22 +9,53 @@ const createReview = async (req, res) => {
     if (!productId || !rating || !comment) {
       return res.status(400).json({ message: 'All fields are required' });
     }
+
     const user = await User.findById(req.userId);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
+
     const product = await Product.findById(productId);
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }
+
+    // Check if user has purchased the product
+    const hasPurchased = await Order.findOne({
+      user: req.userId,
+      'products.product': productId,
+      status: 'Delivered',
+      paymentStatus: 'Paid'
+    });
+
+    if (!hasPurchased) {
+      return res.status(403).json({ 
+        message: 'You can only review products that you have purchased and received' 
+      });
+    }
+
+    // Check if user has already reviewed this product
+    const existingReview = await Review.findOne({
+      user: req.userId,
+      product: productId
+    });
+
+    if (existingReview) {
+      return res.status(400).json({ 
+        message: 'You have already reviewed this product' 
+      });
+    }
+
     const review = await Review.create({
       user: user._id,
       rating,
       comment,
-      product:productId
+      product: productId
     });
+
     product.reviews.push(review._id);
     await product.save();
+    
     res.status(201).json({ message: 'Review added successfully', data: review });
   } catch (error) {
     res.status(500).json({ message: 'Internal server error', error: error.message });
@@ -32,7 +64,9 @@ const createReview = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const reviews = await Review.find().populate('user', 'name email','product');
+    const reviews = await Review.find()
+      .populate('user', 'name email')
+      .populate('product');
     res.status(200).json({ message: 'All reviews fetched successfully', data: reviews });
   } catch (error) {
     res.status(500).json({ message: 'Internal server error', error: error.message });
@@ -55,7 +89,13 @@ const getReviewById = async (req, res) => {
 const getReviewsByProductId = async (req, res) => {
   try {
     const { productId } = req.params;
-    const product = await Product.findById(productId).populate('reviews').populate('user', 'name email');
+    const product = await Product.findById(productId).populate({
+      path: 'reviews',
+      populate: {
+        path: 'user',
+        select: 'name email'
+      }
+    });
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }
