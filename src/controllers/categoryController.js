@@ -63,6 +63,56 @@ const getAllCategories = async (req, res) => {
 };
 
 
+const searchCategory = async (req, res) => {
+  try {
+    const { name } = req.query;
+    const usePagination = req.query.pagination === 'true';
+
+    if (!name) {
+      return res.status(400).json({ message: "Search query is missing" });
+    }
+
+    const searchQuery = {
+      $or: [
+        { name: { $regex: name, $options: "i" } },
+        { description: { $regex: name, $options: "i" } },
+      ],
+    };
+
+    console.log("Search query:", searchQuery);
+    console.log("Pagination enabled:", usePagination);
+
+    if (usePagination) {
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
+      const skip = (page - 1) * limit;
+
+      const total = await Category.countDocuments(searchQuery);
+      const categories = await Category.find(searchQuery).skip(skip).limit(limit);
+
+      return res.status(200).json({
+        message: "Categories fetched with search + pagination",
+        data: categories,
+        currentPage: page,
+        totalPages: Math.ceil(total / limit),
+        totalItems: total,
+      });
+    } else {
+      const categories = await Category.find(searchQuery);
+      return res.status(200).json({
+        message: "Categories fetched with search (no pagination)",
+        data: categories,
+      });
+    }
+  } catch (error) {
+    console.error("Error while searching category:", {
+      message: error.message,
+      stack: error.stack,
+    });
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 
 // Get category by ID
 const getCategoryById = async (req, res) => {
@@ -125,4 +175,5 @@ export {
   getCategoryById,
   updateCategory,
   deleteCategory,
+  searchCategory
 };
