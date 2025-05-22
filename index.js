@@ -16,6 +16,7 @@ import cartRoute from './src/routes/cartRoute.js';
 import couponRoutes from './src/routes/couponRoutes.js';
 import orderRoute from './src/routes/orderRoute.js';
 import transactionRoute from './src/routes/transactionRoute.js';
+import bannerRoute from './src/routes/bannerRoute.js';
 
 dotenv.config({
   path: './.env',
@@ -65,6 +66,7 @@ app.use('/api/cart',authenticate,cartRoute);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/order',authenticate,orderRoute);
 app.use('/api/transaction',authenticate,transactionRoute);
+app.use('/api/banner', bannerRoute);
 
 app.listen(process.env.PORT || 5001, () => {
   connectDB();
