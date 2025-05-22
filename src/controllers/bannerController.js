@@ -5,12 +5,18 @@ import uploadOnCloudinary from '../utils/media/uploadImage.js';
 export const createBanner = async (req, res) => {
   try {
     if (!req.file?.path) {
-      return res.status(400).json({ message: 'Please upload an image' });
+      return res.status(400).json({ 
+        success: false,
+        message: 'Please upload an image' 
+      });
     }
 
     const result = await uploadOnCloudinary(req.file.path);
     if (!result) {
-      return res.status(400).json({ message: 'Image upload failed' });
+      return res.status(400).json({ 
+        success: false,
+        message: 'Image upload failed' 
+      });
     }
 
     const banner = new Banner({
@@ -18,19 +24,32 @@ export const createBanner = async (req, res) => {
     });
 
     const savedBanner = await banner.save();
-    res.status(201).json({ message: 'Banner created successfully', data: savedBanner });
+    res.status(201).json({
+      success: true,
+      message: 'Banner created successfully',
+      data: savedBanner
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
   }
 };
 
 // Get all banners
 export const getAllBanners = async (req, res) => {
   try {
-    const banners = await Banner.find();
-    res.status(200).json(banners);
+    const banners = await Banner.find().sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      data: banners
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
   }
 };
 
@@ -39,11 +58,20 @@ export const getBanner = async (req, res) => {
   try {
     const banner = await Banner.findById(req.params.id);
     if (!banner) {
-      return res.status(404).json({ message: 'Banner not found' });
+      return res.status(404).json({ 
+        success: false,
+        message: 'Banner not found' 
+      });
     }
-    res.status(200).json(banner);
+    res.status(200).json({
+      success: true,
+      data: banner
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
   }
 };
 
@@ -52,21 +80,34 @@ export const updateBanner = async (req, res) => {
   try {
     const banner = await Banner.findById(req.params.id);
     if (!banner) {
-      return res.status(404).json({ message: 'Banner not found' });
+      return res.status(404).json({ 
+        success: false,
+        message: 'Banner not found' 
+      });
     }
 
     if (req.file?.path) {
       const result = await uploadOnCloudinary(req.file.path);
       if (!result) {
-        return res.status(400).json({ message: 'Image upload failed' });
+        return res.status(400).json({ 
+          success: false,
+          message: 'Image upload failed' 
+        });
       }
       banner.image = result.secure_url;
     }
 
     const updatedBanner = await banner.save();
-    res.status(200).json({ message: 'Banner updated successfully', data: updatedBanner });
+    res.status(200).json({
+      success: true,
+      message: 'Banner updated successfully',
+      data: updatedBanner
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
   }
 };
 
@@ -75,12 +116,21 @@ export const deleteBanner = async (req, res) => {
   try {
     const banner = await Banner.findById(req.params.id);
     if (!banner) {
-      return res.status(404).json({ message: 'Banner not found' });
+      return res.status(404).json({ 
+        success: false,
+        message: 'Banner not found' 
+      });
     }
 
     await Banner.findByIdAndDelete(req.params.id);
-    res.status(200).json({ message: 'Banner deleted successfully' });
+    res.status(200).json({
+      success: true,
+      message: 'Banner deleted successfully'
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
   }
 }; 
