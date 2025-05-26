@@ -5,7 +5,7 @@ import uploadOnCloudinary from "../utils/media/uploadImage.js";
 
 const createProduct = async (req, res) => {
   try {
-    const { title, description, vDescription, price, color, stock, isGift, subCategoryId, categoryId } = req.body;
+    const { title, description, vDescription, price, color, stock, isGift, subCategoryId, categoryId, descriptionsecond, titlev} = req.body;
     if (!title || !description || !vDescription || !price || !color || !stock || !subCategoryId || !categoryId) {
       return res.status(400).json({ message: "All fields are required" });
     }
@@ -47,13 +47,14 @@ const createProduct = async (req, res) => {
       category: categoryId,
       subCategory: subCategoryId,
       variants: [
-        {
+        { title:titlev,
           description: vDescription,
           price,
           color,
           stock,
           images: variantImagesUrls,
-          isGift
+          isGift,
+          descriptionsecond
         }
       ]
     });
@@ -477,6 +478,48 @@ const removeProductVariant = async (req, res) => {
   }
 };
 
+const updateProductVariant = async (req, res) => {
+  try {
+    const { id, variantId } = req.params;
+    const updateData = req.body;
+
+    if (!id || !variantId) {
+      return res.status(400).json({ message: "Product ID or Variant ID is missing" });
+    }
+
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    // Find the variant to update
+    const variantIndex = product.variants.findIndex(
+      (variant) => variant._id.toString() === variantId
+    );
+
+    if (variantIndex === -1) {
+      return res.status(404).json({ message: "Variant not found" });
+    }
+
+    // Update the fields of the variant
+    product.variants[variantIndex] = {
+      ...product.variants[variantIndex]._doc,
+      ...updateData,
+    };
+
+    // Save the updated product
+    await product.save();
+
+    res.status(200).json({
+      message: "Variant updated successfully",
+      data: product.variants[variantIndex],
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+
 export {
   createProduct,
   getProducts,
@@ -486,5 +529,6 @@ export {
   addProductVariant,
   removeProductVariant,
   getSearchProducts,
-  FilterProducts
+  FilterProducts,
+  updateProductVariant
 };

@@ -1,5 +1,5 @@
 import express from "express";
-import { addProductVariant, createProduct, deleteProduct, FilterProducts, getProductById, getProducts, getSearchProducts, removeProductVariant, updateProduct } from "../controllers/productController.js";
+import { addProductVariant, createProduct, deleteProduct, FilterProducts, getProductById, getProducts, getSearchProducts, removeProductVariant, updateProduct, updateProductVariant } from "../controllers/productController.js";
 import { upload } from "../middlewares/multer.js";
 
 const router = express.Router();
@@ -18,8 +18,8 @@ router.delete('/:id',deleteProduct);
 router.post('/filter', FilterProducts);
 // Product Variant Routes
 router.put('/variant/:id',upload.fields(options),addProductVariant);
+router.put('/variant/:id/:variantId', upload.fields(options), updateProductVariant);
 router.delete('/variant/:id/:variantId',removeProductVariant);
-
 // Review Routes
 
 export default router;

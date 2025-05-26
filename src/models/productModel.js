@@ -28,6 +28,9 @@ const productSchema = new mongoose.Schema({
     required: true,
   },
   variants: [{
+    title:{
+      type:String,
+    },
     description: {
       type: String,
       required: true,
@@ -46,6 +49,9 @@ const productSchema = new mongoose.Schema({
     },
     images: {
       type: [String],
+    },
+    descriptionsecond: {
+      type: String
     },
     isGift: {
       type: Boolean,
