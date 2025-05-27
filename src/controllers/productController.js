@@ -360,7 +360,7 @@ const updateProduct = async (req, res) => {
     return res.status(400).json({ message: "Invalid product ID" });
   }
 
-  const { title, description } = req.body;
+  const { title, description, category, subCategory } = req.body;
 
   try {
     const product = await Product.findById(req.params.id);
@@ -380,6 +380,8 @@ const updateProduct = async (req, res) => {
     }
     if (title) product.title = title;
     if (description) product.description = description;
+    if(category) product.category = category;
+    if(subCategory) product.subCategory = subCategory;
     product.images = images;
 
     const updatedProduct = await product.save();
