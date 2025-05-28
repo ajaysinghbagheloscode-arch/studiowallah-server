@@ -68,7 +68,7 @@ app.use('/api/order',authenticate,orderRoute);
 app.use('/api/transaction',authenticate,transactionRoute);
 app.use('/api/banner', bannerRoute);
 
-app.listen(process.env.PORT || 5001, () => {
+app.listen(process.env.PORT || 8080, () => {
   connectDB();
   console.log(`Server is running on port ${process.env.PORT}`);
 });

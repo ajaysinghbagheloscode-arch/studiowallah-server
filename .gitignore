@@ -3,3 +3,4 @@ node_modules
 frontend
 .vscode
 pnpm-lock.yaml
+package-lock.json
