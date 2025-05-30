@@ -30,7 +30,7 @@ export default function generateOrderCancelledEmail(data) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>GiftGinnie - Order Cancel</title>
+  <title>StudioWallah - Order Cancel</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -113,7 +113,7 @@ export default function generateOrderCancelledEmail(data) {
 <body>
   <div class="container">
     <div class="header">
-      <img src="https://www.giftginnie.com/logo.png" alt="GiftGinnie Logo">
+      <img src="https://www.giftginnie.com/logo.png" alt="StudioWallah Logo">
     </div>
     <div class="content">
       <h1>Your Order Has Been Cancelled!</h1>
@@ -137,11 +137,11 @@ export default function generateOrderCancelledEmail(data) {
         </tbody>
       </table>
       <p class="note">
-        If you have any questions or issues with your delivery, feel free to contact our support team. Thank you for shopping with GiftGinnie!
+        If you have any questions or issues with your delivery, feel free to contact our support team. Thank you for shopping with StudioWallah!
       </p>
     </div>
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} GiftGinnie. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} StudioWallah. All rights reserved.</p>
       <p>123 Gift Street, Suite 100, San Francisco, CA 94107</p>
       <p>
         <a href="https://www.giftginnie.com" style="color: #ff6b88;">Our Website</a> | 
