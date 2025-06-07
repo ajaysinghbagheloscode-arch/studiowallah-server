@@ -42,6 +42,8 @@ const allowedOrigins = [
   'http://localhost:3000',
   'https://studiowallah.com/',
   'https://www.studiowallah.com/',
+  'https://api.studiowallah.com',
+  'https://admin.studiowallah.com'
 ];
 
 app.use(cors({
