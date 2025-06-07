@@ -40,8 +40,8 @@ const allowedOrigins = [
   process.env.NEXT_FRONTEND_URL,
   'http://localhost:3001',
   'http://localhost:3000',
-  'https://studiowallah.com/',
-  'https://www.studiowallah.com/',
+  'https://studiowallah.com',
+  'https://www.studiowallah.com',
   'https://api.studiowallah.com',
   'https://admin.studiowallah.com'
 ];
