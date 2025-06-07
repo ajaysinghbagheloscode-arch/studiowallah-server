@@ -5,6 +5,8 @@ import generateOTP from '../utils/auth/generateOtp.js';
 import { removeToken, setToken } from '../utils/auth/token.js';
 import { sendEmail } from '../utils/mail/mailer.js';
 
+
+
 const register = async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
