@@ -8,11 +8,15 @@ const uploadOnCloudinary = async (localFilePath) => {
           resource_type: 'auto',
           folder:'giftginnie',
       });
-      fs.unlinkSync(localFilePath);
+      if(fs.unlinkSync(localFilePath)){
+          fs.unlinkSync(localFilePath);
+      }
       return result;
   } catch (error) {
       console.error("Error uploading file to Cloudinary:", error);
-      fs.unlinkSync(localFilePath);
+      if(fs.unlinkSync(localFilePath)){
+        fs.unlinkSync(localFilePath);
+      }
       return null;
   }
 };

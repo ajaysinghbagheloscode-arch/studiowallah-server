@@ -17,6 +17,14 @@ import couponRoutes from './src/routes/couponRoutes.js';
 import orderRoute from './src/routes/orderRoute.js';
 import transactionRoute from './src/routes/transactionRoute.js';
 import bannerRoute from './src/routes/bannerRoute.js';
+import fs from 'fs';
+import path from 'path';
+
+const tempDir = path.join('public', 'temp');
+
+if (!fs.existsSync(tempDir)) {
+  fs.mkdirSync(tempDir, { recursive: true });
+}
 
 dotenv.config({
   path: './.env',
