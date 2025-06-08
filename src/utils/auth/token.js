@@ -18,6 +18,7 @@ export const setToken = (id, res) => {
     httpOnly: true,
     secure: isProduction,               
     sameSite: isProduction ? 'None' : 'Lax',
+    domain: isProduction ? '.studiowallah.com' : undefined
   };
 
   res.cookie('token', token, options);
