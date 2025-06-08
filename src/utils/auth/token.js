@@ -33,5 +33,6 @@ export const removeToken = (res) => {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? 'None' : 'Lax',
+    path: '/'
   });
 };
