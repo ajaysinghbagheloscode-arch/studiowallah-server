@@ -25,7 +25,7 @@ const productSchema = new mongoose.Schema({
   subCategory: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'SubCategory',
-    required: true,
+    // required: true,
   },
   variants: [{
     title:{

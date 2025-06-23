@@ -6,15 +6,16 @@ import uploadOnCloudinary from "../utils/media/uploadImage.js";
 const createProduct = async (req, res) => {
   try {
     const { title, description, vDescription, price, color, stock, isGift, subCategoryId, categoryId, descriptionsecond, titlev} = req.body;
-    if (!title || !description || !vDescription || !price || !color || !stock || !subCategoryId || !categoryId) {
+    if (!title || !description || !vDescription || !price || !color || !stock || !categoryId) {
       return res.status(400).json({ message: "All fields are required" });
     }
-
-    const subCategory = await SubCategory.findById(subCategoryId);
-    if (!subCategory) {
-      res.status(401).json({ message: "Sub category not found" });
+    let subCategory = null;
+    if (subCategoryId) {
+      subCategory = await SubCategory.findById(subCategoryId);
+      if (!subCategory) {
+        return res.status(404).json({ message: "Sub category not found" });
+      }
     }
-
     const mainImages = req.files.images;
     if (!mainImages || mainImages.length === 0) {
       return res.status(400).json({ message: "Main images are required" });
@@ -59,8 +60,10 @@ const createProduct = async (req, res) => {
       ]
     });
     await newProduct.save();
-    subCategory.products.push(newProduct._id);
-    await subCategory.save();
+    if (subCategory) {
+      subCategory.products.push(newProduct._id);
+      await subCategory.save();
+    }
     res.status(201).json({ message: "Product created successfully", data: newProduct });
   } catch (error) {
     res.status(500).json({ message: "Invalid product data", error: error.message });
