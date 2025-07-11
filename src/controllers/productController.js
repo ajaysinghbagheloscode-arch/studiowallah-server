@@ -255,6 +255,104 @@ const deleteProduct = async (req, res) => {
   }
 };
 
+const addProductImages = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const images = req.files;
+    if (!images || images.length === 0) {
+      return res.status(400).json({ message: "No images provided" });
+    }
+
+    // Check if adding new images would exceed the limit
+    if (product.images.length + images.length > 10) {
+      return res.status(400).json({ 
+        message: `Cannot add ${images.length} images. Product already has ${product.images.length} images. Maximum limit is 10.` 
+      });
+    }
+
+    const newImageUrls = [];
+    for (const file of images) {
+      const result = await uploadOnCloudinary(file.path);
+      if (!result) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+      newImageUrls.push(result.secure_url);
+    }
+
+    // Add new images to existing images array
+    product.images.push(...newImageUrls);
+    await product.save();
+
+    res.status(200).json({ 
+      message: `${newImageUrls.length} images added successfully`, 
+      data: {
+        productId: product._id,
+        totalImages: product.images.length,
+        newImages: newImageUrls,
+        allImages: product.images
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to add images", error: error.message });
+  }
+};
+
+// Remove specific images from product
+const removeProductImages = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const { imageUrls } = req.body;
+    
+    if (!imageUrls || !Array.isArray(imageUrls) || imageUrls.length === 0) {
+      return res.status(400).json({ message: "Image URLs array is required" });
+    }
+
+    // Check if all provided URLs exist in the product images
+    const invalidUrls = imageUrls.filter(url => !product.images.includes(url));
+    if (invalidUrls.length > 0) {
+      return res.status(400).json({ 
+        message: "Some image URLs are not associated with this product",
+        invalidUrls: invalidUrls
+      });
+    }
+
+    // Remove the specified images
+    const originalImageCount = product.images.length;
+    product.images = product.images.filter(imageUrl => !imageUrls.includes(imageUrl));
+    
+    await product.save();
+
+    const removedCount = originalImageCount - product.images.length;
+
+    res.status(200).json({ 
+      message: `${removedCount} images removed successfully`, 
+      data: {
+        productId: product._id,
+        removedImages: imageUrls,
+        remainingImages: product.images,
+        totalImagesRemaining: product.images.length
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to remove images", error: error.message });
+  }
+};
 
 export {
   createProduct,
@@ -263,5 +361,7 @@ export {
   updateProduct,
   deleteProduct,
   getSearchProducts,
-  FilterProducts
+  FilterProducts,
+  addProductImages,
+  removeProductImages
 };

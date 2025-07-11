@@ -1,5 +1,15 @@
 import express from "express";
-import { createProduct, deleteProduct, FilterProducts, getProductById, getProducts, getSearchProducts, updateProduct } from "../controllers/productController.js";
+import { 
+  createProduct, 
+  deleteProduct, 
+  FilterProducts, 
+  getProductById, 
+  getProducts, 
+  getSearchProducts, 
+  updateProduct,
+  addProductImages,
+  removeProductImages
+} from "../controllers/productController.js";
 import { upload } from "../middlewares/multer.js";
 
 const router = express.Router();
@@ -15,5 +25,7 @@ router.get('/:id', getProductById);
 router.put('/:id', upload.array('images', 10), updateProduct);
 router.delete('/:id', deleteProduct);
 router.post('/filter', FilterProducts);
+router.put('/:id/images/add', upload.array('images', 10), addProductImages);
+router.delete('/:id/images/remove', removeProductImages);
 
 export default router;
