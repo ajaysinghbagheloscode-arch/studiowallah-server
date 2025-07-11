@@ -5,7 +5,6 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import connectDB from './src/config/dbConfig.js';
 import categoryRoute from './src/routes/categoryRoute.js';
-import subCategoryRoute from './src/routes/subCategoryRoute.js';
 import productRoute from './src/routes/productRoute.js';
 import authRoute from './src/routes/authRoute.js';
 import userRoute from './src/routes/userRoute.js';
@@ -65,7 +64,6 @@ app.use(morgan('dev'));
 
 // Routes
 app.use('/api/category', categoryRoute);
-app.use('/api/subCategory', subCategoryRoute);
 app.use('/api/product', productRoute);
 app.use('/api/auth',authRoute);
 app.use('/api/user',userRoute);

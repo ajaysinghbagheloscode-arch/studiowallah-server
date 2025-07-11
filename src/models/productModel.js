@@ -12,6 +12,12 @@ const productSchema = new mongoose.Schema({
   },
   images: {
     type: [String],
+    validate: {
+      validator: function(v) {
+        return v.length <= 10;
+      },
+      message: 'Product cannot have more than 10 images'
+    }
   },
   reviews: [{
     type: mongoose.Schema.Types.ObjectId,
@@ -22,44 +28,15 @@ const productSchema = new mongoose.Schema({
     ref: 'Category',
     required: true,
   },
-  subCategory: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'SubCategory',
-    // required: true,
+  stock: {
+    type: Number,
+    required: true,
+    min: 1,
   },
-  variants: [{
-    title:{
-      type:String,
-    },
-    description: {
-      type: String,
-      required: true,
-    },
-    price: {
-      type: Number,
-      required: true,
-    },
-    color: {
-      type: String,
-      required: true,
-    },
-    stock: {
-      type: Number,
-      required: true,
-    },
-    images: {
-      type: [String],
-    },
-    descriptionsecond: {
-      type: String
-    },
-    isGift: {
-      type: Boolean,
-      default: false,
-    },
-  }],
 }, {
   timestamps: true
 });
 
+productSchema.index({ category: 1, stock: 1 });
+productSchema.index({ title: 'text', description: 'text' });
 export default mongoose.model("Product", productSchema);
