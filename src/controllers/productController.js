@@ -4,10 +4,10 @@ import uploadOnCloudinary from "../utils/media/uploadImage.js";
 
 const createProduct = async (req, res) => {
   try {
-    const { title, description, stock, categoryId } = req.body;
+    const { title, description, stock, categoryId, price } = req.body;
 
-    if (!title || !description || !categoryId) {
-      return res.status(400).json({ message: "Title, description, stock, and categoryId are required" });
+    if (!title || !description || !categoryId || price === undefined) {
+      return res.status(400).json({ message: "Title, description, stock, categoryId, and price are required" });
     }
 
     const images = req.files?.images;
@@ -32,7 +32,8 @@ const createProduct = async (req, res) => {
       description,
       images: imageUrls,
       category: categoryId,
-      stock
+      stock,
+      price
     });
 
     await newProduct.save();
@@ -200,7 +201,7 @@ const updateProduct = async (req, res) => {
     return res.status(400).json({ message: "Invalid product ID" });
   }
 
-  const { title, description, category, stock } = req.body;
+  const { title, description, category, stock, price } = req.body;
 
   try {
     const product = await Product.findById(req.params.id);
@@ -228,6 +229,7 @@ const updateProduct = async (req, res) => {
     if (description) product.description = description;
     if (category) product.category = category;
     if (stock !== undefined) product.stock = stock;
+    // if (price !== undefined) product.price = price;
     product.images = images;
 
     const updatedProduct = await product.save();

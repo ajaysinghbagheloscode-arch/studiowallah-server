@@ -48,7 +48,7 @@ const login = async (req, res) => {
       .populate({
         path: "cart",
         populate: {
-          path: "products.product products.variant",
+          path: "products.product",
         },
       });
     if (!user) {
