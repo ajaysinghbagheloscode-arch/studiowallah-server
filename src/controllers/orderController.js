@@ -7,91 +7,6 @@ import Coupon from '../models/couponsModel.js';
 import Cart from '../models/cartModel.js';
 import { sendEmail } from '../utils/mail/mailer.js';
 
-// const createOrder = async (req, res) => {
-//   try {
-//     const { promoCode,addressId } = req.body;
-//     const userId = req.userId;
-//     const user = await User.findById(userId);
-//     const cart = await Cart.findById(user.cart);
-//     const products = [];
-//     let totalAmount = 0;
-//     let priceToPay = 0;
-//     let discount = 0;
-
-//     let couponId;
-//     if (promoCode) {
-//       const coupon = await Coupon.findOne({code:promoCode});
-//       couponId=coupon._id;
-//       if (!coupon) {
-//         return res.status(400).json({ message: "Coupon not found" });
-//       }
-//       const isValid = await coupon.isValid();
-//       if (!isValid) {
-//         return res.status(400).json({ message: "Coupon is not valid" });
-//       }
-//       discount = coupon.discountValue;
-//     }
-//     for (const item of cart.products) {
-//       const product = await Product.findById(item.product);
-//       const variant = product.variants.find((variant) => variant._id.toString() === item.variant.toString());
-//       products.push({
-//         product: product._id,
-//         variant: variant._id,
-//         title: product.title,
-//         description: variant.description,
-//         price: variant.price,
-//         color: variant.color,
-//         images: variant.images,
-//         isGift: variant.isGift,
-//         quantity: item.quantity,
-//       });
-//       totalAmount += variant.price * item.quantity;
-//     }
-//     if (!products.length) {
-//       return res.status(400).json({ message: "No products in cart" });
-//     }
-//     priceToPay = totalAmount - discount;
-//     const razorpayOrder = await razorpay.orders.create({
-//       amount: priceToPay * 100,
-//       currency: "INR",
-//       receipt: "Receipt No. #1234" + Date.now(),
-//     });
-//     const address = await Address.findById(addressId);
-//     if (!address) {
-//       return res.status(400).json({ message: "Address not found" });
-//     }
-//     console.log('first')
-//     const newOrder = await Order.create({
-//       user: userId,
-//       products,
-//       address: address._id,
-//       paymentStatus: "Pending",
-//       status: "placed",
-//       totalAmount,
-//       priceToPay,
-//       razorpayOrderId: razorpayOrder.id,
-//       discount,
-//       coupon: couponId,
-//     });
-//     await Cart.findByIdAndUpdate(user.cart, { products: [] });
-//     const val = {
-//       customerName: user.name,
-//       orderId: newOrder._id,
-//       orderDate: new Date().toLocaleDateString(),
-//       paymentStatus: newOrder.paymentStatus,
-//       shippingAddress: `${address.addressLine1}, ${address.addressLine2}, ${address.zipCode}, ${address.city}, ${address.state}, ${address.country}`,
-//       items: products,
-//       totalAmount: priceToPay
-//     };
-//     await sendEmail({ email: user.email, emailType: "ORDER_PLACED", val });
-//     res.status(201).json({ message: "Order created successfully", order: newOrder });
-//   } catch (error) {
-//     console.log(error)
-//     res.status(500).json({ message: 'Internal server error', error: error.message });
-//   }
-// };
-
-
 const createOrder = async (req, res) => {
   try {
     const { promoCode, addressId } = req.body;
@@ -106,26 +21,20 @@ const createOrder = async (req, res) => {
     let couponId;
 
     // Calculate total from cart
+    console.log("cart", cart)
     for (const item of cart.products) {
-      const product = await Product.findById(item.product);
-      const variant = product.variants.find(
-        (variant) => variant._id.toString() === item.variant.toString()
-      );
-      if (!variant) {
-        return res.status(400).json({ message: "Variant not found" });
-      }
+      console.log("item", item.product.toString())
+      const product = await Product.findById(item.product.toString());
+      console.log("555555555555555", product)
       products.push({
         product: product._id,
-        variant: variant._id,
         title: product.title,
-        description: variant.description,
-        price: variant.price,
-        color: variant.color,
-        images: variant.images,
-        isGift: variant.isGift,
+        description: product.description,
+        price: product.price,
+        images: product.images,
         quantity: item.quantity,
       });
-      totalAmount += variant.price * item.quantity;
+      totalAmount += product.price * item.quantity;
     }
 
     if (!products.length) {
@@ -268,14 +177,14 @@ const getOrderById = async (req, res) => {
     // 2. Enrich products with full variant details from product.variants array
     const enrichedProducts = order.products.map((item) => {
       const fullProduct = item.product;
-      const matchedVariant = fullProduct.variants.find(
-        (variant) => variant._id.toString() === item.variant.toString()
-      );
+      // const matchedVariant = fullProduct.variants.find(
+      //   (variant) => variant._id.toString() === item.variant.toString()
+      // );
 
       return {
         ...item.toObject(),
         product: fullProduct,
-        variant: matchedVariant || null, // fallback if not found
+        // variant: matchedVariant || null, // fallback if not found
       };
     });
 
