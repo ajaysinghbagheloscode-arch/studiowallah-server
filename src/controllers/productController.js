@@ -291,7 +291,7 @@ const addProductImages = async (req, res) => {
 
     // Add new images to existing images array
     product.images.push(...newImageUrls);
-    await product.save();
+    await product.save({ validateBeforeSave: false });
 
     res.status(200).json({ 
       message: `${newImageUrls.length} images added successfully`, 
@@ -318,8 +318,7 @@ const removeProductImages = async (req, res) => {
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
-
-    const { imageUrls } = req.body;
+    const imageUrls = req.body.imageUrls || req.body.data;
     
     if (!imageUrls || !Array.isArray(imageUrls) || imageUrls.length === 0) {
       return res.status(400).json({ message: "Image URLs array is required" });
@@ -338,7 +337,7 @@ const removeProductImages = async (req, res) => {
     const originalImageCount = product.images.length;
     product.images = product.images.filter(imageUrl => !imageUrls.includes(imageUrl));
     
-    await product.save();
+    await product.save({ validateBeforeSave: false });
 
     const removedCount = originalImageCount - product.images.length;
 
