@@ -1,6 +1,7 @@
 import Product from "../models/productModel.js";
 import mongoose from "mongoose";
 import uploadOnCloudinary from "../utils/media/uploadImage.js";
+import Category from '../models/categoryModel.js'
 
 const createProduct = async (req, res) => {
   try {
@@ -35,6 +36,11 @@ const createProduct = async (req, res) => {
       stock,
       price
     });
+    await Category.findByIdAndUpdate(
+      categoryId,
+      { $push: { products: newProduct._id } },
+      { new: true }
+    );
 
     await newProduct.save();
     res.status(201).json({ message: "Product created successfully", data: newProduct });
@@ -250,8 +256,14 @@ const deleteProduct = async (req, res) => {
       return res.status(404).json({ message: "Product not found" });
     }
 
+    await Category.findByIdAndUpdate(
+      product.category,
+      { $pull: { products: product._id } }
+    );
+
     await product.deleteOne();
-    res.json({ message: "Product removed" });
+
+    res.json({ message: "Product removed and reference deleted from category" });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
