@@ -5,12 +5,25 @@ import Category from '../models/categoryModel.js'
 
 const createProduct = async (req, res) => {
   try {
-    const { title, description, stock, categoryId, price } = req.body;
+    const { title, description, stock, categoryId, price, faqs } = req.body;
 
     if (!title || !description || !categoryId || price === undefined) {
-      return res.status(400).json({ message: "Title, description, stock, categoryId, and price are required" });
+      return res.status(400).json({
+        message: "Title, description, stock, categoryId, and price are required",
+      });
     }
 
+    // Parse FAQs (comes as JSON string from frontend)
+    let parsedFaqs = [];
+    if (faqs) {
+      try {
+        parsedFaqs = JSON.parse(faqs);
+      } catch (err) {
+        return res.status(400).json({ message: "Invalid FAQs format" });
+      }
+    }
+
+    // Handle images
     const images = req.files?.images;
     let imageUrls = [];
 
@@ -28,14 +41,29 @@ const createProduct = async (req, res) => {
       }
     }
 
+    let pdfUrl = null;
+    if (req.files?.pdf && req.files.pdf[0]) {
+      const pdfFile = req.files.pdf[0];
+      const pdfResult = await uploadOnCloudinary(pdfFile.path);
+      if (!pdfResult) {
+        return res.status(400).json({ message: "PDF upload failed" });
+      }
+      pdfUrl = pdfResult.secure_url;
+    }
+
+    // Create product
     const newProduct = new Product({
       title,
       description,
       images: imageUrls,
       category: categoryId,
       stock,
-      price
+      price,
+      faqs: parsedFaqs,
+      pdf: pdfUrl,
     });
+
+    // Add product to category
     await Category.findByIdAndUpdate(
       categoryId,
       { $push: { products: newProduct._id } },
@@ -43,11 +71,16 @@ const createProduct = async (req, res) => {
     );
 
     await newProduct.save();
-    res.status(201).json({ message: "Product created successfully", data: newProduct });
+
+    res.status(201).json({
+      message: "Product created successfully",
+      data: newProduct,
+    });
   } catch (error) {
     res.status(500).json({ message: "Invalid product data", error: error.message });
   }
 };
+
 
 const getSearchProducts = async (req, res) => {
   try {
@@ -201,6 +234,17 @@ const getProductById = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
+const getProductBySlug = async (req, res) => {
+  console.log("slug",req.params.slug);
+  try {
+    const product = await Product.findOne({ slug: req.params.slug }).populate("category");
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ message: "Product fetched successfully", data: product });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+}
 
 const updateProduct = async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
@@ -376,5 +420,6 @@ export {
   getSearchProducts,
   FilterProducts,
   addProductImages,
-  removeProductImages
+  removeProductImages,
+  getProductBySlug
 };

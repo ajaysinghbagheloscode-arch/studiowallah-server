@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import slugify from "slugify";
 
 const productSchema = new mongoose.Schema({
   title: {
@@ -38,8 +39,28 @@ const productSchema = new mongoose.Schema({
     required: true,
     min: 0,
   },
-}, {
-  timestamps: true
+  faqs: [
+    {
+      question: { type: String, trim: true },
+      answer: { type: String, trim: true },
+    },
+  ],
+  pdf: {
+    type: String,
+  },
+  slug: {
+    type: String,
+    unique: true,
+  },
+},
+  { timestamps: true }
+);
+
+productSchema.pre("save", function (next) {
+  if (this.isModified("title")) {
+    this.slug = slugify(this.title, { lower: true, strict: true });
+  }
+  next();
 });
 
 productSchema.index({ category: 1, stock: 1 });

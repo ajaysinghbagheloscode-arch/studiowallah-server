@@ -8,13 +8,15 @@ import {
   getSearchProducts, 
   updateProduct,
   addProductImages,
-  removeProductImages
+  removeProductImages,
+  getProductBySlug
 } from "../controllers/productController.js";
 import { upload } from "../middlewares/multer.js";
 
 const router = express.Router();
 const options = [
-  { name: "images", maxCount: 10 }
+  { name: "images", maxCount: 10 },
+  { name: "pdf", maxCount: 1 },
 ];
 
 // Product Routes
@@ -27,5 +29,6 @@ router.delete('/:id', deleteProduct);
 router.post('/filter', FilterProducts);
 router.put('/:id/images/add', upload.array('images', 10), addProductImages);
 router.delete('/:id/images/remove', removeProductImages);
+router.get('/slug/:slug', getProductBySlug);
 
 export default router;

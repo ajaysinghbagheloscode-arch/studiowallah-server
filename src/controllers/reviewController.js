@@ -109,6 +109,29 @@ const getReviewsByProductId = async (req, res) => {
   }
 };
 
+const getReviewsBySlug = async (req, res) =>{
+  try {
+    const { slug } = req.params;
+    const product = await Product.findOne({ slug }).populate({
+      path: 'reviews',
+      populate: {
+        path: 'user',
+        select: 'name email'
+      }
+    });
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+    const reviews = product.reviews;
+    if (!reviews || reviews.length === 0) {
+      return res.status(404).json({ message: 'No reviews found for this product' });
+    }
+    res.status(200).json({ message: 'Reviews fetched successfully', data: reviews });
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error', error: error.message });
+  }
+}
+
 const updateReview = async (req, res) => {
   try {
     const { id } = req.params;
@@ -153,4 +176,5 @@ export {
   getReviewsByProductId,
   updateReview,
   deleteReview,
+  getReviewsBySlug
 };
