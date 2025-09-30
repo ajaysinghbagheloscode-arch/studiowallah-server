@@ -10,10 +10,6 @@ const cartSchema = new mongoose.Schema({
       type: Number,
       min: 1,
     },
-    variant:{
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-    },
   }]
 },{timestamps: true});
 

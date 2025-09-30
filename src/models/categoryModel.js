@@ -4,7 +4,6 @@ const categorySchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    required: true,
     trim: true,
   },
   description:{
@@ -12,12 +11,11 @@ const categorySchema = new mongoose.Schema({
   },
   image:{
     type: String,
-    required: true,
   },
-  subCategories: [{
+  products: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'SubCategory'
-  }]
+    ref: 'Product'
+  }],
 }, {
   timestamps: true
 });

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import slugify from "slugify";
 
 const productSchema = new mongoose.Schema({
   title: {
@@ -12,6 +13,12 @@ const productSchema = new mongoose.Schema({
   },
   images: {
     type: [String],
+    validate: {
+      validator: function(v) {
+        return v.length <= 10;
+      },
+      message: 'Product cannot have more than 10 images'
+    }
   },
   reviews: [{
     type: mongoose.Schema.Types.ObjectId,
@@ -22,44 +29,40 @@ const productSchema = new mongoose.Schema({
     ref: 'Category',
     required: true,
   },
-  subCategory: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'SubCategory',
-    // required: true,
+  stock: {
+    type: Number,
+    required: true,
+    min: 1,
   },
-  variants: [{
-    title:{
-      type:String,
+  price: {
+    type: Number,
+    required: true,
+    min: 0,
+  },
+  faqs: [
+    {
+      question: { type: String, trim: true },
+      answer: { type: String, trim: true },
     },
-    description: {
-      type: String,
-      required: true,
-    },
-    price: {
-      type: Number,
-      required: true,
-    },
-    color: {
-      type: String,
-      required: true,
-    },
-    stock: {
-      type: Number,
-      required: true,
-    },
-    images: {
-      type: [String],
-    },
-    descriptionsecond: {
-      type: String
-    },
-    isGift: {
-      type: Boolean,
-      default: false,
-    },
-  }],
-}, {
-  timestamps: true
+  ],
+  pdf: {
+    type: String,
+  },
+  slug: {
+    type: String,
+    unique: true,
+  },
+},
+  { timestamps: true }
+);
+
+productSchema.pre("save", function (next) {
+  if (this.isModified("title")) {
+    this.slug = slugify(this.title, { lower: true, strict: true });
+  }
+  next();
 });
 
+productSchema.index({ category: 1, stock: 1 });
+productSchema.index({ title: 'text', description: 'text' });
 export default mongoose.model("Product", productSchema);

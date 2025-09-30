@@ -12,10 +12,6 @@ const orderSchema = new mongoose.Schema({
       ref: "Product",
       required: true,
     },
-    variant:{
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-    },
     quantity: {
       type: Number,
       required: true,
@@ -32,17 +28,9 @@ const orderSchema = new mongoose.Schema({
       type: Number,
       required: true,
     },
-    color: {
-      type: String,
-      required: true,
-    },
     images: {
       type: [String],
       required: true,
-    },
-    isGift: {
-      type: Boolean,
-      default: false,
     },
   }],
   totalAmount: {
