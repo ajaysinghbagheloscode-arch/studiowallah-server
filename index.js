@@ -68,7 +68,7 @@ app.use('/api/product', productRoute);
 app.use('/api/auth',authRoute);
 app.use('/api/user',userRoute);
 app.use('/api/address',authenticate,addressRoute);
-app.use('/api/review',authenticate,reviewRoute);
+app.use('/api/review',reviewRoute);
 app.use('/api/cart',authenticate,cartRoute);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/order',authenticate,orderRoute);
