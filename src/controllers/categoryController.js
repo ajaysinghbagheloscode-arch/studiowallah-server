@@ -134,7 +134,7 @@ const getCategoryById = async (req, res) => {
   try {
     const { id } = req.params;
     const category = await Category.findById(id)
-      .populate('products', 'title description images stock'); // Populate products with relevant fields
+      .populate('products', 'title description images stock slug');
     
     if (!category) {
       return res.status(404).json({ error: 'Category not found' });
